@@ -1,0 +1,2 @@
+blocks,maximum,overruns,dma_late,dma_error,dac_error,underrun,clip,nonfinite,holds,fault,conflict,pending,minimum_adc,maximum_adc,average_adc,overrun_adc,timer,dac_mode,replay,input_crc,ticks_crc,period_crc,stats_crc,mean,period_min,period_max,period_delta
+6000,104122,0,0,0,0,0,0,0,0,0,0,0,1924,2162,2047,0,3540,3,1,1599630654,8585832,696252389,3940332515,91491.513,113310,113314,2

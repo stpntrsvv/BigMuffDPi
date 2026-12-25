@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "g474",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "${sourceDir}/cmake/arm.cmake",
+      "cacheVariables": {"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"}
+    },
+    {
+      "name": "gcc7",
+      "inherits": "g474",
+      "cacheVariables": {"ARM_GCC_ROOT": "${sourceDir}/.tools/arm-gnu7"}
+    }
+  ],
+  "buildPresets": [
+    {"name":"g474","configurePreset":"g474"},
+    {"name":"gcc7","configurePreset":"gcc7","targets":["q3_gcc7_reference"]}
+  ]
+}

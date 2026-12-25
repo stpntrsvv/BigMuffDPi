@@ -1,0 +1,101 @@
+Big Muff V3 matched
+.param SUSTAIN=0.5 TONE=0.5 VOLUME=0.8
+VCC vcc 0 9
+VIN in 0 DC 0 SIN(0 0.1 1000)
+.param VT=25.8649m
+.param IF_S=10.025f IR_S=12f
+.param NF=1 NR=1 AF=0.9975062344 AR=0.8333333333
+.param DI_S=2n DN=1.9
+
+.func IFWD(x) {IF_S*(exp(x/(NF*VT))-1)}
+.func IREV(x) {IR_S*(exp(x/(NR*VT))-1)}
+.func IDPAIR(x) {2*DI_S*sinh(x/(DN*VT))}
+
+
+* Big Muff Pi V3 topology reconstructed from the archived ElectroSmash page.
+* Required external nodes: in, out, vcc, ground 0.
+* Required parameters: SUSTAIN, TONE, VOLUME in the closed interval [0, 1].
+
+* Input booster Q4
+R2 in c1_left 39k
+C1 c1_left q4_b 1u
+R14 q4_b 0 47k
+R13 vcc q4_c 10k
+R22 q4_e 0 100
+R9 q4_c q4_b 470k
+C10 q4_c q4_b 470p
+BQ4B q4_b 0 I={(1-AF)*IFWD(v(q4_b,q4_e))+(1-AR)*IREV(v(q4_b,q4_c))}
+BQ4C q4_c 0 I={AF*IFWD(v(q4_b,q4_e))-IREV(v(q4_b,q4_c))}
+BQ4E q4_e 0 I={-IFWD(v(q4_b,q4_e))+AR*IREV(v(q4_b,q4_c))}
+
+* Sustain control and coupling to first clipping stage
+C4 q4_c sustain_top 1u
+R_SUSTAIN_TOP sustain_top sustain_w {max(1, 100k*(1-SUSTAIN))}
+R_SUSTAIN_BOTTOM sustain_w sustain_bottom {max(1, 100k*SUSTAIN)}
+R23 sustain_bottom 0 1k
+C5 sustain_w q3_drive 100n
+R19 q3_drive q3_b 10k
+
+* First clipping stage Q3
+R20 q3_b 0 100k
+R18 vcc q3_c 10k
+R21 q3_e 0 150
+R17 q3_c q3_b 470k
+C12 q3_c q3_b 470p
+BQ3B q3_b 0 I={(1-AF)*IFWD(v(q3_b,q3_e))+(1-AR)*IREV(v(q3_b,q3_c))}
+BQ3C q3_c 0 I={AF*IFWD(v(q3_b,q3_e))-IREV(v(q3_b,q3_c))}
+BQ3E q3_e 0 I={-IFWD(v(q3_b,q3_e))+AR*IREV(v(q3_b,q3_c))}
+C6 q3_b q3_diode 1u
+BD3 q3_diode q3_c I={IDPAIR(v(q3_diode,q3_c))}
+RleakD3 q3_diode q3_c 1T
+
+* Coupling to second clipping stage
+C13 q3_c q2_drive 100n
+R12 q2_drive q2_b 10k
+
+* Second clipping stage Q2
+R16 q2_b 0 100k
+R11 vcc q2_c 10k
+R10 q2_e 0 150
+R15 q2_c q2_b 470k
+C11 q2_c q2_b 470p
+BQ2B q2_b 0 I={(1-AF)*IFWD(v(q2_b,q2_e))+(1-AR)*IREV(v(q2_b,q2_c))}
+BQ2C q2_c 0 I={AF*IFWD(v(q2_b,q2_e))-IREV(v(q2_b,q2_c))}
+BQ2E q2_e 0 I={-IFWD(v(q2_b,q2_e))+AR*IREV(v(q2_b,q2_c))}
+C7 q2_b q2_diode 1u
+BD1 q2_diode q2_c I={IDPAIR(v(q2_diode,q2_c))}
+RleakD1 q2_diode q2_c 1T
+
+* Passive tone control: upper branch is high-pass, lower branch is low-pass
+C9 q2_c tone_high 4n
+R5 tone_high 0 22k
+R8 q2_c tone_low 39k
+C8 tone_low 0 10n
+R_TONE_TOP tone_high tone_w {max(1, 100k*(1-TONE))}
+R_TONE_BOTTOM tone_w tone_low {max(1, 100k*TONE)}
+
+* Output booster Q1
+C3 tone_w q1_b 100n
+R7 vcc q1_b 430k
+R3 q1_b 0 100k
+R6 vcc q1_c 15k
+R4 q1_e 0 3.3k
+BQ1B q1_b 0 I={(1-AF)*IFWD(v(q1_b,q1_e))+(1-AR)*IREV(v(q1_b,q1_c))}
+BQ1C q1_c 0 I={AF*IFWD(v(q1_b,q1_e))-IREV(v(q1_b,q1_c))}
+BQ1E q1_e 0 I={-IFWD(v(q1_b,q1_e))+AR*IREV(v(q1_b,q1_c))}
+
+* Volume control and output load
+C2 q1_c volume_top 100n
+R_VOLUME_TOP volume_top out {max(1, 100k*(1-VOLUME))}
+R_VOLUME_BOTTOM out 0 {max(1, 100k*VOLUME)}
+R_LOAD out 0 1Meg
+.options temp=27 reltol=1e-6 abstol=1e-12 vntol=1e-8 method=gear maxord=2
+.control
+set noaskquit
+set filetype=binary
+save v(out)
+tran 6.510416666666666e-07 0.12 0 6.510416666666666e-07
+write result.raw v(out)
+quit
+.endc
+.end

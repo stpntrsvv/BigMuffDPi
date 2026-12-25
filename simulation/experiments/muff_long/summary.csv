@@ -1,0 +1,4 @@
+tag,blocks,average,maximum,overruns,pct,conflicts,pending,period_delta,chunks_above_budget,most_late,chunk_index,host_event_correlation,active_chunks,late_active,late_low
+left200,430000,97753.97,138689,43083,10.0193,64088,60659,2,0,158,512,0.952848,581,43083,0
+right200,430000,94254.69,138138,27925,6.4942,41025,38622,2,0,153,499,0.832948,464,27925,0
+answer200,430000,89458.66,135899,6473,1.5053,10016,9461,2,0,112,441,0.690632,282,6473,0
